@@ -85,7 +85,7 @@ Minuten eine Anfrage (5.7). Einrichtung in 3.16, Betrieb in 5.7.
 | Betriebssystem | Ubuntu 24.04 LTS (noble)             |
 | Webserver    | Nginx 1.24 (Ubuntu-Paket)              |
 | App-Server   | Gunicorn 26.0.0, 3 Worker, Unix-Socket, Timeout 60 s |
-| Framework    | Django 6.0.6, DRF 3.17.1               |
+| Framework    | Django 6.0.11, DRF 3.18.3              |
 | Datenbank    | PostgreSQL 16, pgvector 0.6.0          |
 | Python       | 3.12.3                                 |
 | TLS          | Let's Encrypt via certbot, Auto-Renewal|

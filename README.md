@@ -55,8 +55,8 @@ Akademie; everything behind `/api/` is this project.
 | Component  | Version                                      |
 | ---------- | -------------------------------------------- |
 | Language   | Python 3.12+ (required by Django 6)          |
-| Framework  | Django 6.0.6                                 |
-| API        | Django REST Framework 3.17.1                 |
+| Framework  | Django 6.0.11                                |
+| API        | Django REST Framework 3.18.3                 |
 | Database   | PostgreSQL 16 with pgvector (Docker locally) |
 | Auth       | DRF Token Authentication                     |
 | API Docs   | drf-spectacular 0.30.0 (OpenAPI 3)           |
