@@ -14,12 +14,14 @@ Preisen, Frühstück, Anreise und Hausregeln. Außerdem prüft sie, welche Zimme
 für einen gewünschten Zeitraum frei sind und was der Aufenthalt kostet. Passt
 ein Zimmer, hält sie eine Buchungsanfrage fest, die das Team anschließend
 bestätigt. Direkt über Nina buchen kann man bewusst nicht. Braucht eine Frage
-einen Menschen, nimmt sie eine Rückrufbitte auf.
+einen Menschen, nimmt sie eine Rückrufbitte auf. Zu Nina gehören inzwischen
+auch ein Teambereich, eine Hotelwebsite und ein MCP-Server. Als Nächstes soll
+der MCP-Server auf Benjamins eigenen Server umziehen.
 
-Die Telefonnummer steht nicht öffentlich im Netz, Benjamin gibt sie auf Anfrage
-über das Kontaktformular auf dieser Seite gerne weiter. Thema und Aufbau hat er
-selbst gewählt. Der Quelltext liegt öffentlich auf GitHub unter
-github.com/B-Blarr/Voice-Agent-Hotel.
+Ninas Telefonnummer steht auf der Website des Hotels unter
+elmblick.benjaminblarr.de, am Handy lässt sie sich dort direkt antippen. Thema
+und Aufbau hat Benjamin selbst gewählt. Der Quelltext liegt öffentlich auf
+GitHub unter github.com/B-Blarr/Voice-Agent-Hotel.
 
 ## Wie Nina technisch aufgebaut ist
 
@@ -45,6 +47,63 @@ gebracht hat, ergibt sich per SQL aus den gespeicherten Daten.
 Auf dem Server laufen n8n und PostgreSQL in Docker hinter Nginx. Die Datenbank
 ist in SQL-Migrationen beschrieben, die bei jeder Änderung in GitHub Actions
 auf einer frischen Datenbank getestet werden.
+
+## Der Teambereich für Nina
+
+Die Anfragen, die Nina aufnimmt, bearbeitet das Hotelteam in einem eigenen
+Teambereich unter elmblick.benjaminblarr.de/team. Öffentlich ist er nicht, weil
+dort Namen und Telefonnummern stehen. Nach der Anmeldung sieht das Team die
+offenen Buchungsanfragen und Rückrufbitten, die ältesten zuerst. Anfragen
+werden bestätigt oder abgelehnt, Rückrufe als erledigt oder nicht erreicht
+markiert. Ein versehentlicher Klick lässt sich rückgängig machen. Wünsche wie
+ein barrierefreies Zimmer oder getrennte Betten sind hervorgehoben, weil sie
+entscheiden, welches Zimmer passt.
+
+Der Teambereich ist Benjamins erstes Projekt mit React. Gebaut ist er mit
+TypeScript, Vite, React Router und Tailwind CSS, bedienbar ab 320 Pixel Breite
+und mit der Tastatur. Tests mit Vitest prüfen die Oberfläche. Dahinter steht
+eine API mit dem Django REST Framework, bei der sich das Team über ein
+Sitzungscookie mit CSRF-Schutz anmeldet. Die API greift mit einer eigenen
+Datenbankrolle auf PostgreSQL zu. Sie darf Anfragen, Rückrufbitten und Anrufe
+lesen, aber nur deren Status ändern. Fehler aus API und Oberfläche meldet
+Sentry, gespeichert in der EU und ohne persönliche Daten.
+
+## Die Hotelwebsite zu Nina
+
+Neben dem Telefon hat das Hotel Elmblick eine öffentliche Website unter
+elmblick.benjaminblarr.de. Gäste sehen dort Zimmer und Preise, suchen freie
+Zimmer für ihre Reisedaten und schicken eine Anfrage. Die landet wie eine
+Anfrage aus einem Anruf per E-Mail und im Teambereich beim Team. Unten auf
+jeder Seite stehen Ninas Telefonnummer und ein Knopf zum Anrufen.
+
+Die Website fragt dieselbe Datenbankfunktion ab wie Nina. Telefon und Website
+nennen deshalb nie unterschiedliche Preise oder freie Zimmer. Sie gehört zur
+selben React-App wie der Teambereich, hat aber eine eigene Datenbankrolle, die
+neue Anfragen anlegen, aber keine einzige lesen darf. Gegen automatisierte
+Anfragen schützen eine Grenze von fünf Anfragen pro Stunde und ein verstecktes
+Feld, ganz ohne Captcha. Die Website setzt keine Cookies, verzichtet auf
+Tracking und besteht die Prüfung auf Barrierefreiheit mit axe-core auf allen
+Seiten ohne Befund. Dass das Hotel fiktiv ist und eine Anfrage keine Buchung
+wird, steht auf der Seite selbst.
+
+## Der MCP-Server zu Nina
+
+Zu Nina gehört ein MCP-Server nach dem Model Context Protocol, über den Claude
+Fragen zu ihren Anrufen beantwortet, etwa wie die Anrufe der Woche gelaufen sind und was noch offen
+ist. Benjamin nutzt ihn in Claude Desktop und Claude Code. Der Server bietet
+vier Werkzeuge, die nur lesen: Zahlen zu Anrufen, Minuten, Kosten und
+Bewertungen, eine Liste einzelner Anrufe, die offenen Anfragen und
+Rückrufbitten mit ihrer Wartezeit sowie freie Zimmer und Preise über dieselbe
+Datenbankfunktion, die Nina am Telefon nutzt.
+
+Gebaut ist er mit dem offiziellen MCP Python SDK. Er läuft auf Benjamins
+Rechner und erreicht die Datenbank über einen SSH-Tunnel mit einer eigenen
+Rolle. Diese darf Zahlen, Daten und Status lesen, aber keinen Namen, keine
+Telefonnummer und keinen Wunsch eines Gastes. PostgreSQL vergibt das Leserecht
+Spalte für Spalte, und jede Verbindung ist zusätzlich nur lesend geöffnet. Ein
+Test prüft, dass keine Antwort persönliche Daten enthält. Als Nächstes soll der
+Server auf Benjamins eigenen Server umziehen, damit auch dieser Assistent live
+Fragen zu Nina beantworten kann.
 
 ## Wie Nina ein Telefongespräch führt
 
@@ -98,7 +157,7 @@ versuchen Doppelbuchungen. Außerdem prüfen sie, ob das Ergebnis eines Anrufs
 richtig abgeleitet wird, was die Datenbankrollen dürfen und ob die Löschfristen
 greifen.
 
-Die API des Teambereichs, der gerade entsteht, prüfen Tests mit pytest,
+Die API hinter Teambereich und Hotelwebsite prüfen Tests mit pytest,
 ebenfalls in GitHub Actions und gegen eine echte PostgreSQL-Datenbank mit genau
 den Rechten der Datenbankrolle des Teambereichs. Sie prüfen unter anderem, dass
 ohne Anmeldung nichts zu sehen ist, dass sich nur der Status ändern lässt, dass

@@ -5,25 +5,15 @@ quelle: Aktuelle Arbeit
 
 ## Woran Benjamin gerade arbeitet
 
-Zurzeit arbeitet Benjamin vor allem an Nina, seinem Telefon-Sprachagenten für
-ein fiktives Hotel. Nina ist telefonisch erreichbar, gerade baut er für sie mit
-React einen Teambereich, in dem das Hotelteam Buchungsanfragen, Rückrufbitten
-und Anrufe sieht. Daneben entwickelt er Cardelia weiter, einen Kartenkatalog
-mit Sammlungsverwaltung. Cardelia läuft bereits und ist unter cardelia.de/demo
-als Demo ohne Konto zu sehen, fertig ist es aber noch nicht. Bei Videoflix,
-einer Videoplattform, steht das Backend. Ein eigenes Frontend mit Angular ist
-geplant, öffentlich ist das Projekt noch nicht.
-
-## Der Teambereich für Nina
-
-Damit das Hotelteam die Anfragen nicht nur per E-Mail bekommt, baut Benjamin
-einen Teambereich für Nina. Dahinter steht eine API mit dem Django REST
-Framework, bei der sich das Team über ein Sitzungscookie anmeldet. Die API
-greift mit einer eigenen Datenbankrolle auf PostgreSQL zu. Sie darf
-Buchungsanfragen, Rückrufbitten und Anrufe lesen, bei Anfragen und Rückrufen
-aber nur den Status ändern. Tests in GitHub Actions prüfen die Endpunkte auf
-einer frischen Datenbank gegen genau diese Rechte. Die Oberfläche baut Benjamin
-mit React und TypeScript. Fertig und öffentlich ist der Teambereich noch nicht.
+Zurzeit arbeitet Benjamin weiter an seinen eigenen Projekten. Nina, sein
+Telefon-Sprachagent für ein fiktives Hotel, läuft inzwischen mit Teambereich,
+Hotelwebsite und MCP-Server. Als Nächstes soll der MCP-Server
+auf Benjamins eigenen Server umziehen, damit dieser Assistent live Fragen zu
+Ninas Anrufen beantworten kann. Daneben entwickelt er Cardelia weiter, einen
+Kartenkatalog mit Sammlungsverwaltung. Cardelia läuft bereits und ist unter
+cardelia.de/demo als Demo ohne Konto zu sehen, fertig ist es aber noch nicht.
+Bei Videoflix, einer Videoplattform, steht das Backend. Ein eigenes Frontend
+mit Angular ist geplant, öffentlich ist das Projekt noch nicht.
 
 ## Videoflix, eine Streaming-Plattform mit Hintergrundverarbeitung
 
