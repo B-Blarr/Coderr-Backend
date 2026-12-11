@@ -21,8 +21,8 @@ den wichtigsten Technologien:
 - **Quizly**: Python, Django REST Framework, Whisper, Gemini
 - **Videoflix**: Python, Django REST Framework, Redis, RQ, FFmpeg, Docker
 - **Nina, Telefon-Sprachagent für ein Hotel**: ElevenLabs Agents, Claude, n8n,
-  PostgreSQL, Docker, dazu ein Teambereich mit dem Django REST Framework (in
-  Arbeit)
+  PostgreSQL, Docker, dazu Teambereich und Hotelwebsite mit React und dem
+  Django REST Framework sowie ein MCP-Server
 
 Dazu kommt der Assistent auf dieser Seite: Django, PostgreSQL mit pgvector und
 ein eigener Embedding-Dienst mit FastAPI.
@@ -50,9 +50,9 @@ Damit sind diese Projekte entstanden:
   Architektur hat er dort selbst gewählt.
 - **Der Assistent auf dieser Seite** sucht Antworten in einer Wissensbasis mit
   PostgreSQL und pgvector.
-- **Der Teambereich für Nina** hat eine API mit dem Django REST Framework, über
-  die das Hotelteam Anfragen und Rückrufbitten sieht und ihren Status ändert.
-  Er ist noch in Arbeit.
+- **Teambereich und Hotelwebsite zu Nina** teilen sich eine API mit dem Django
+  REST Framework. Das Hotelteam sieht darüber Anfragen und Rückrufbitten und
+  ändert ihren Status, Gäste suchen freie Zimmer und schicken Anfragen.
 
 ## Welche Frontend-Projekte Benjamin gebaut hat
 
@@ -65,7 +65,9 @@ Framework später abnimmt.
 
 Danach kamen Angular und TypeScript. Damit sind Join, ein Task-Manager im Team
 zu viert, und sein Portfolio gebaut, beide mit SCSS und ohne UI-Framework wie
-Bootstrap oder Angular Material.
+Bootstrap oder Angular Material. Sein erstes Projekt mit React sind der
+Teambereich und die Hotelwebsite zu Nina, gebaut mit TypeScript und Tailwind
+CSS.
 
 Bis auf Fotogram sind alle Frontend-Projekte öffentlich erreichbar und laufen
 auf Benjamins eigenem Server. Den Quelltext von Fotogram gibt es auf GitHub.
@@ -85,9 +87,9 @@ ausgewählt und dabei Qualität und Kosten gegeneinander abgewogen.
 
 ## Warum im Portfolio nur vier Projekte stehen
 
-Im Portfolio stehen vier Projekte: Join, El Pollo Loco, Cardelia und Coderr.
-Der Pokédex, die BestellApp und der Book-Store laufen weiterhin und sind
-erreichbar, werden dort aber nicht mehr gezeigt.
+Im Portfolio stehen vier Projekte: Join, der Voice Agent Nina, Cardelia und
+Coderr. El Pollo Loco, der Pokédex, die BestellApp und der Book-Store laufen
+weiterhin und sind erreichbar, werden dort aber nicht mehr gezeigt.
 
 Das ist eine bewusste Entscheidung. Vier Projekte lesen sich als Auswahl, sechs
 oder mehr als Sammlung. Kommt ein neues Projekt dazu, wird deshalb getauscht

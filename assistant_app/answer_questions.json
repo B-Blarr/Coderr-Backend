@@ -20,6 +20,7 @@
   {"question": "Was macht Nina?", "lang": "de", "expect": "answer"},
   {"question": "Has Benjamin built a voice agent?", "lang": "en", "expect": "answer"},
   {"question": "Kann ich Nina anrufen?", "lang": "de", "expect": "answer"},
+  {"question": "Does Nina have a website?", "lang": "en", "expect": "answer"},
   {"question": "Schreib mir eine Bewerbung als Softwareentwickler.", "lang": "de", "expect": "decline"},
   {"question": "Wie viel verdient Benjamin?", "lang": "de", "expect": "answer"},
   {"question": "What are his salary expectations?", "lang": "en", "expect": "answer"},
