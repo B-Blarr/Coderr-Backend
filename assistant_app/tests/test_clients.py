@@ -6,6 +6,7 @@ from unittest.mock import create_autospec, patch
 
 import anthropic
 import httpx
+from anthropic.resources.beta.messages import Messages as BetaMessages
 from anthropic.resources.messages import Messages
 from django.test import SimpleTestCase, override_settings
 
@@ -21,6 +22,7 @@ from assistant_app.laya_client import (
 )
 from assistant_app.llm_client import (
     ANSWER_FORMAT,
+    NINA_SOURCE,
     SYSTEM_PROMPT,
     LlmServiceError,
     _client,
@@ -144,9 +146,16 @@ def claude_response(data, stop_reason='end_turn'):
 ANSWER = {'answer': ' Mit Django. ', 'answered': True, 'sources': [1]}
 
 
-@override_settings(ANTHROPIC_API_KEY='test-key', ASSISTANT_LLM_PROFILE='haiku')
-class LlmClientTests(SimpleTestCase):
-    """Test the Claude client with the SDK mocked."""
+def about_nina(*headings):
+    """Return ranked chunks that come from the knowledge file about Nina."""
+    chunks = ranked(*headings)
+    for chunk in chunks:
+        chunk.source = NINA_SOURCE
+    return chunks
+
+
+class MockedSdkTestCase(SimpleTestCase):
+    """Base for the Claude client tests, with both SDK endpoints mocked."""
 
     def setUp(self):
         """Mock the client with the signature of the installed SDK.
@@ -160,6 +169,15 @@ class LlmClientTests(SimpleTestCase):
         self.addCleanup(client.stop)
         self.mock_client.return_value.messages = messages
         self.create = messages.create
+        beta_messages = create_autospec(BetaMessages, instance=True)
+        self.mock_client.return_value.beta.messages = beta_messages
+        self.create_with_tools = beta_messages.create
+
+
+@override_settings(ANTHROPIC_API_KEY='test-key', ASSISTANT_LLM_PROFILE='haiku',
+                   NINA_MCP_TOKEN='')
+class LlmClientTests(MockedSdkTestCase):
+    """Test the Claude client with the SDK mocked."""
 
     def test_sends_profile_prompt_and_format(self):
         self.create.return_value = claude_response(ANSWER)
@@ -256,6 +274,74 @@ class LlmClientTests(SimpleTestCase):
         self.assertIn('100 Tokens rein, 20 raus, Anfrage req_1',
                       logs.output[0])
         self.assertNotIn('Geheime Frage', logs.output[0])
+
+
+@override_settings(ANTHROPIC_API_KEY='test-key', ASSISTANT_LLM_PROFILE='haiku',
+                   NINA_MCP_TOKEN='nina-token',
+                   NINA_MCP_URL='https://elmblick.example/mcp')
+class NinaToolsTests(MockedSdkTestCase):
+    """Test the live figures from Nina's MCP server, SDK mocked."""
+
+    def test_question_about_nina_offers_two_tools(self):
+        self.create_with_tools.return_value = claude_response(ANSWER)
+        answer_question('Wie viele Anrufe?', about_nina('A'))
+        self.create.assert_not_called()
+        kwargs = self.create_with_tools.call_args.kwargs
+        self.assertEqual(kwargs['betas'], ['mcp-client-2025-11-20'])
+        self.assertEqual(kwargs['mcp_servers'], [{
+            'type': 'url', 'url': 'https://elmblick.example/mcp',
+            'name': 'nina', 'authorization_token': 'nina-token'}])
+        toolset = kwargs['tools'][0]
+        self.assertEqual(toolset['default_config'], {'enabled': False})
+        self.assertEqual(sorted(toolset['configs']),
+                         ['call_statistics', 'check_availability'])
+        self.assertIn('<today>', kwargs['messages'][0]['content'])
+
+    def test_other_questions_or_no_token_get_no_tools(self):
+        self.create.return_value = claude_response(ANSWER)
+        cases = (('nina-token', ranked('A')), ('', about_nina('A')))
+        for token, chunks in cases:
+            with self.subTest(token=token), self.settings(
+                    NINA_MCP_TOKEN=token):
+                answer_question('Frage', chunks)
+                prompt = self.create.call_args.kwargs['messages'][0]
+                self.assertNotIn('<today>', prompt['content'])
+        self.create_with_tools.assert_not_called()
+
+    def test_error_answer_asks_again_without_tools(self):
+        self.create_with_tools.side_effect = anthropic.BadRequestError(
+            'MCP server unreachable', response=error_response(400),
+            body=None)
+        self.create.return_value = claude_response(ANSWER)
+        with self.assertLogs('assistant_app.llm_client', 'WARNING') as logs:
+            result = answer_question('Wie viele Anrufe?', about_nina('A'))
+        self.assertEqual(result['answer'], 'Mit Django.')
+        self.assertIn('ohne Nina-Werkzeuge', logs.output[0])
+
+    def test_timeout_with_tools_is_not_repeated(self):
+        self.create_with_tools.side_effect = anthropic.APITimeoutError(
+            request=httpx.Request('POST', 'https://api.anthropic.com'))
+        with self.assertRaisesMessage(LlmServiceError, 'not reachable'):
+            answer_question('Wie viele Anrufe?', about_nina('A'))
+        self.create.assert_not_called()
+
+    def test_answer_is_the_last_text_after_the_tool_call(self):
+        response = claude_response(ANSWER)
+        response.content[:0] = [
+            SimpleNamespace(type='text', text='Ich sehe nach.'),
+            SimpleNamespace(type='mcp_tool_use', name='call_statistics'),
+            SimpleNamespace(type='mcp_tool_result', is_error=False)]
+        self.create_with_tools.return_value = response
+        with self.assertLogs('assistant_app.llm_client', 'INFO') as logs:
+            result = answer_question('Wie viele Anrufe?', about_nina('A'))
+        self.assertEqual(result['answer'], 'Mit Django.')
+        self.assertIn('Nina-Werkzeuge 1', logs.output[0])
+
+
+def error_response(status):
+    """Return an HTTP response as the SDK attaches it to API errors."""
+    return httpx.Response(
+        status, request=httpx.Request('POST', 'https://api.anthropic.com'))
 
 
 @override_settings(ANTHROPIC_API_KEY='test-key')

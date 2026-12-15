@@ -252,6 +252,13 @@ ASSISTANT_LLM_PROFILE = os.getenv(
     "ASSISTANT_LLM_PROFILE", "haiku-5-5-thinking"
 )
 
+# Nina's MCP server for live figures about her calls and free rooms. Without
+# a token the assistant answers questions about Nina from the sections only.
+NINA_MCP_URL = os.getenv(
+    "NINA_MCP_URL", "https://elmblick.benjaminblarr.de/mcp"
+)
+NINA_MCP_TOKEN = os.getenv("NINA_MCP_TOKEN", "")
+
 
 # Embedding service
 # Runs as its own process next to Django, see embedding_service/README.md.
