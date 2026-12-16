@@ -90,7 +90,7 @@ wird, steht auf der Seite selbst.
 
 Zu Nina gehört ein MCP-Server nach dem Model Context Protocol, über den Claude
 Fragen zu ihren Anrufen beantwortet, etwa wie die Anrufe der Woche gelaufen sind und was noch offen
-ist. Benjamin nutzt ihn in Claude Desktop und Claude Code. Der Server bietet
+ist. Benjamin nutzt ihn in claude.ai, Claude Desktop und Claude Code. Der Server bietet
 vier Werkzeuge, die nur lesen: Zahlen zu Anrufen, Minuten, Kosten und
 Bewertungen, eine Liste einzelner Anrufe, die offenen Anfragen und
 Rückrufbitten mit ihrer Wartezeit sowie freie Zimmer und Preise über dieselbe
@@ -107,13 +107,36 @@ geöffnet. Ein Test prüft, dass keine Antwort persönliche Daten enthält.
 Ninas MCP-Server läuft auf zwei Wegen. Auf Benjamins Rechner starten ihn Claude
 Desktop und Claude Code direkt, die Datenbank erreicht er dann über einen
 SSH-Tunnel. Auf Benjamins eigenem Server läuft er zusätzlich in einem eigenen
-Container hinter HTTPS und antwortet dort nur mit einem geheimen Token. Den
-nutzt dieser Assistent: Fragt jemand, wie viele Anrufe Nina hatte oder ob im
+Container hinter HTTPS und lässt dort nur herein, wer einen gültigen Token hat.
+Dieser Assistent hat einen festen geheimen Token: Fragt jemand, wie viele
+Anrufe Nina hatte oder ob im
 Hotel Elmblick ein Zimmer frei ist, darf Claude zwei der Werkzeuge aufrufen
 und antwortet mit Live-Zahlen aus Ninas Testbetrieb. Die offenen Anfragen
 bleiben für Besucher gesperrt, weil darin die Reisedaten echter Anfragen
-stehen. Als Nächstes soll eine Anmeldung über OAuth dazukommen, damit auch
-Claude Desktop den Server direkt im Netz nutzen kann.
+stehen. Benjamin selbst meldet sich dort über OAuth an und sieht dann alle vier
+Werkzeuge.
+
+## Wie Benjamin sich über OAuth bei Ninas MCP-Server anmeldet
+
+Damit claude.ai, Claude Desktop und Claude Code Ninas MCP-Server direkt im Netz
+nutzen können, hat der Server eine Anmeldung über OAuth. Ohne Token antwortet
+er mit 401 und nennt dabei die Adresse seiner Anmeldung. Claude findet sie so
+von selbst, registriert sich als Client (Dynamic Client Registration) und
+öffnet eine Anmeldeseite auf Benjamins Server. Nach seinem Passwort bekommt
+Claude einen Token und erneuert ihn danach selbst. Es gibt genau ein Konto,
+Benjamins eigenes.
+
+Die OAuth-Endpunkte kommen aus dem MCP Python SDK. Clients, Codes und Tokens
+liegen in PostgreSQL, Codes und Tokens nur als SHA-256-Hash, und zwar unter
+einer eigenen Datenbankrolle, die nur ihr eigenes Schema erreicht und keine
+Zeile ändern kann. Das Passwort steht auf dem Server nur als scrypt-Hash. PKCE
+ist Pflicht, und als Rücksprungadresse sind nur die von Claude erlaubt. Nach
+fünf falschen Passwörtern von einer Adresse ist die Anmeldung 15 Minuten
+gesperrt. Ein Refresh-Token wird bei jeder Nutzung ersetzt, und wer einen alten
+noch einmal benutzt, beendet damit die ganze Verbindung. Eine
+Sicherheitsprüfung vor dem Start fand unter anderem, dass viele gleichzeitige
+Rateversuche die Sperre umgehen konnten. Das ist behoben und mit Tests
+abgesichert.
 
 ## Wie Nina ein Telefongespräch führt
 
