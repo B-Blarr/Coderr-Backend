@@ -15,8 +15,8 @@ für einen gewünschten Zeitraum frei sind und was der Aufenthalt kostet. Passt
 ein Zimmer, hält sie eine Buchungsanfrage fest, die das Team anschließend
 bestätigt. Direkt über Nina buchen kann man bewusst nicht. Braucht eine Frage
 einen Menschen, nimmt sie eine Rückrufbitte auf. Zu Nina gehören inzwischen
-auch ein Teambereich, eine Hotelwebsite und ein MCP-Server. Als Nächstes soll
-der MCP-Server auf Benjamins eigenen Server umziehen.
+auch ein Teambereich, eine Hotelwebsite und ein MCP-Server, über den auch
+dieser Assistent live Zahlen zu Ninas Anrufen und zu freien Zimmern abfragt.
 
 Ninas Telefonnummer steht auf der Website des Hotels unter
 elmblick.benjaminblarr.de, am Handy lässt sie sich dort direkt antippen. Thema
@@ -96,14 +96,24 @@ Bewertungen, eine Liste einzelner Anrufe, die offenen Anfragen und
 Rückrufbitten mit ihrer Wartezeit sowie freie Zimmer und Preise über dieselbe
 Datenbankfunktion, die Nina am Telefon nutzt.
 
-Gebaut ist er mit dem offiziellen MCP Python SDK. Er läuft auf Benjamins
-Rechner und erreicht die Datenbank über einen SSH-Tunnel mit einer eigenen
-Rolle. Diese darf Zahlen, Daten und Status lesen, aber keinen Namen, keine
-Telefonnummer und keinen Wunsch eines Gastes. PostgreSQL vergibt das Leserecht
-Spalte für Spalte, und jede Verbindung ist zusätzlich nur lesend geöffnet. Ein
-Test prüft, dass keine Antwort persönliche Daten enthält. Als Nächstes soll der
-Server auf Benjamins eigenen Server umziehen, damit auch dieser Assistent live
-Fragen zu Nina beantworten kann.
+Gebaut ist er mit dem offiziellen MCP Python SDK. Er liest mit einer eigenen
+Datenbankrolle, die Zahlen, Daten und Status lesen darf, aber keinen Namen,
+keine Telefonnummer und keinen Wunsch eines Gastes. PostgreSQL vergibt das
+Leserecht Spalte für Spalte, und jede Verbindung ist zusätzlich nur lesend
+geöffnet. Ein Test prüft, dass keine Antwort persönliche Daten enthält.
+
+## Wie dieser Assistent live Zahlen zu Nina abfragt
+
+Ninas MCP-Server läuft auf zwei Wegen. Auf Benjamins Rechner starten ihn Claude
+Desktop und Claude Code direkt, die Datenbank erreicht er dann über einen
+SSH-Tunnel. Auf Benjamins eigenem Server läuft er zusätzlich in einem eigenen
+Container hinter HTTPS und antwortet dort nur mit einem geheimen Token. Den
+nutzt dieser Assistent: Fragt jemand, wie viele Anrufe Nina hatte oder ob im
+Hotel Elmblick ein Zimmer frei ist, darf Claude zwei der Werkzeuge aufrufen
+und antwortet mit Live-Zahlen aus Ninas Testbetrieb. Die offenen Anfragen
+bleiben für Besucher gesperrt, weil darin die Reisedaten echter Anfragen
+stehen. Als Nächstes soll eine Anmeldung über OAuth dazukommen, damit auch
+Claude Desktop den Server direkt im Netz nutzen kann.
 
 ## Wie Nina ein Telefongespräch führt
 
