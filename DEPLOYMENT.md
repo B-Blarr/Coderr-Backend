@@ -760,6 +760,7 @@ CONTACT_RECIPIENT=<Zieladresse der Formularnachrichten>
 # Portfolio assistant.
 ASSISTANT_ENABLED=True
 ANTHROPIC_API_KEY=<Schlüssel "coderr-server" aus der Claude Console>
+NINA_MCP_TOKEN=<MCP_API_TOKEN aus /opt/voice-agent/.env>
 ```
 
 Ohne gesetzte Variablen verhält sich das Projekt wie in der Entwicklung:
@@ -779,6 +780,23 @@ Organisationsebene in der Console gesetzt und gilt für beide
 Schlüssel. Die übrigen Einstellungen des Assistenten (Adressen der
 Dienste, Schwellen, Modellprofil) passen mit ihren Standardwerten, siehe
 `.env.example`.
+
+`NINA_MCP_TOKEN` ist seit dem 15.12.2026 gesetzt. Damit darf Claude bei
+Fragen zu Nina zwei Werkzeuge ihres MCP-Servers unter
+`https://elmblick.benjaminblarr.de/mcp` nutzen (Voice-Agent-Hotel,
+`docs/SETUP.md` Schritt 9). Der Wert ist derselbe wie `MCP_API_TOKEN` in
+`/opt/voice-agent/.env` und wurde von dort übernommen, ohne ihn anzuzeigen:
+
+```bash
+{ echo; sudo grep '^MCP_API_TOKEN=' /opt/voice-agent/.env | sed 's/^MCP_API_TOKEN=/NINA_MCP_TOKEN=/'; } >> /var/www/coderr/backend/.env
+```
+
+Wird der Token dort neu erzeugt, muss er auch hier ersetzt und Gunicorn
+neu geladen werden. Ohne die Zeile beantwortet der Assistent Fragen zu Nina
+nur aus der Wissensbasis. Im Journal zeigt jede Antwort
+`Nina-Werkzeuge <Anzahl>`. Lehnt die Claude API die Anfrage mit Werkzeugen
+ab, etwa weil der MCP-Server nicht erreichbar ist, steht dort eine Warnung
+`ohne Nina-Werkzeuge`, und die Antwort kommt ohne Live-Zahlen.
 
 `benjaminblarr.de` muss in `ALLOWED_HOSTS` und den
 `CSRF_TRUSTED_ORIGINS` stehen bleiben, obwohl Coderr dort nicht mehr

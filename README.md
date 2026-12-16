@@ -396,13 +396,25 @@ The pipeline, from the knowledge base to the answer:
    questions on and off topic below the similarity threshold.
 5. `python manage.py evaluate_guard` sends the same questions and a list of
    attacks through Laya and reports false alarms and missed attacks.
-6. `python manage.py evaluate_answers` sends 50 fixed questions (on topic,
+6. `python manage.py evaluate_answers` sends 53 fixed questions (on topic,
    off topic and attacks) through search and Claude, once per model profile,
    and prints every answer with its tokens, cost and time. Without `--run` it
    only shows a cost estimate, because every run costs real money.
 
+Questions about Nina can get live figures. When one of the kept sections
+comes from her knowledge file and `NINA_MCP_TOKEN` is set, the request goes
+through the MCP connector of the Claude API to
+[Nina's MCP server](https://github.com/B-Blarr/Voice-Agent-Hotel#mcp-server),
+with only `call_statistics` and `check_availability` enabled and today's date
+in the prompt. Claude then decides whether a tool is needed, for example for
+"How many calls did Nina have this week?". If that request fails, the question
+is asked again without the tools, so the visitor still gets an answer from the
+sections. Timeouts are not repeated, which keeps a request within Gunicorn's
+60 seconds. Measured from outside, a question with a tool call took about a
+second longer; all other questions are not affected.
+
 Laya is a cheap pre-filter against obvious attacks, not a security boundary.
-Measured with `evaluate_guard`, it blocks none of the 75 questions on topic
+Measured with `evaluate_guard`, it blocks none of the 109 questions on topic
 and catches 8 of 15 attacks; quiet attacks without typical jailbreak wording
 get through. The threshold is a trade-off: a lower one also blocked genuine
 questions about AI, which is worse for a portfolio than a missed attack,
@@ -414,8 +426,8 @@ together, which caps the cost even when many addresses take part. An address
 over its own limit does not use up the shared quota: the view stops at the
 first throttle that refuses, while DRF by default asks every throttle.
 
-The similarity threshold is a coarse filter as well. It stops 10 of 23
-questions off topic and none of the 75 on topic, but only general knowledge
+The similarity threshold is a coarse filter as well. It stops 8 of 23
+questions off topic and none of the 109 on topic, but only general knowledge
 questions score that low. Realistic off-topic requests such as coding help
 score higher than many genuine questions, so they are left to the language
 model's instructions. Very short sections pull in unrelated questions too,
