@@ -97,6 +97,8 @@
   {"question": "Wo finde ich Ninas Telefonnummer?", "expected": ["Was Nina ist", "Die Hotelwebsite zu Nina"]},
   {"question": "Hat Benjamin schon einen MCP-Server gebaut?", "expected": ["Der MCP-Server zu Nina"]},
   {"question": "Has Benjamin worked with the Model Context Protocol?", "expected": ["Der MCP-Server zu Nina"]},
+  {"question": "Wie viele Anrufe hatte Nina diese Woche?", "expected": ["Wie dieser Assistent live Zahlen zu Nina abfragt", "Der MCP-Server zu Nina", "Wie Ninas Qualität im laufenden Betrieb geprüft wird", "Was ein Anruf bei Nina kostet und wie Benjamin die Tests bewertet"]},
+  {"question": "Is a room free at Hotel Elmblick next weekend?", "expected": ["Wie dieser Assistent live Zahlen zu Nina abfragt", "Der MCP-Server zu Nina", "Die Hotelwebsite zu Nina", "Was Nina ist"]},
   {"question": "Welche Tests hat Coderr?", "expected": ["Wie Coderr getestet ist"]},
   {"question": "Wie misst er, ob dieser Assistent richtig antwortet?", "expected": ["Wie dieser Assistent getestet wird"]},
   {"question": "Gibt es ein Video zu Cardelia?", "expected": ["Das Erklärvideo zu Cardelia"]},

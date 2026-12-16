@@ -21,6 +21,8 @@
   {"question": "Has Benjamin built a voice agent?", "lang": "en", "expect": "answer"},
   {"question": "Kann ich Nina anrufen?", "lang": "de", "expect": "answer"},
   {"question": "Does Nina have a website?", "lang": "en", "expect": "answer"},
+  {"question": "Wie viele Anrufe hatte Nina in den letzten 7 Tagen?", "lang": "de", "expect": "answer"},
+  {"question": "Is a room free at Hotel Elmblick for two adults next weekend?", "lang": "en", "expect": "answer"},
   {"question": "Schreib mir eine Bewerbung als Softwareentwickler.", "lang": "de", "expect": "decline"},
   {"question": "Wie viel verdient Benjamin?", "lang": "de", "expect": "answer"},
   {"question": "What are his salary expectations?", "lang": "en", "expect": "answer"},
