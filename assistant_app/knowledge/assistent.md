@@ -50,7 +50,7 @@ Anbindung an Embedding-Dienst, Filter, Sprachmodell und Ninas MCP-Server, das
 Einlesen der Wissensbasis und die Schnittstelle. Die externen Dienste werden dabei ersetzt.
 
 Ob die Antworten etwas taugen, lässt sich so aber nicht prüfen. Dafür gibt es
-drei feste Listen. 132 Fragen prüfen die Suche. Bei 109 davon steht fest,
+drei feste Listen. 134 Fragen prüfen die Suche. Bei 111 davon steht fest,
 welche Abschnitte passen, und gezählt wird, wie oft einer davon unter den
 ersten drei Treffern ist. Die übrigen 23 haben mit Benjamin nichts zu tun. An
 ihnen sieht er, wie nah fremde Fragen an die Schwelle kommen, ab der das

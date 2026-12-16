@@ -9,7 +9,7 @@ Zurzeit arbeitet Benjamin weiter an seinen eigenen Projekten. Nina, sein
 Telefon-Sprachagent für ein fiktives Hotel, läuft inzwischen mit Teambereich,
 Hotelwebsite und MCP-Server. Der MCP-Server ist auf Benjamins eigenen Server
 umgezogen, und dieser Assistent beantwortet darüber live Fragen zu Ninas
-Anrufen. Als Nächstes bekommt er eine Anmeldung über OAuth. Daneben entwickelt er Cardelia weiter, einen
+Anrufen. Benjamin selbst meldet sich über OAuth beim Server an. Daneben entwickelt er Cardelia weiter, einen
 Kartenkatalog mit Sammlungsverwaltung. Cardelia läuft bereits und ist unter
 cardelia.de/demo als Demo ohne Konto zu sehen, fertig ist es aber noch nicht.
 Bei Videoflix, einer Videoplattform, steht das Backend. Ein eigenes Frontend
