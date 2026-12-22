@@ -13,10 +13,11 @@ stellt sich dabei als KI-Assistentin vor. Sie beantwortet Fragen zu Zimmern,
 Preisen, Frühstück, Anreise und Hausregeln. Außerdem prüft sie, welche Zimmer
 für einen gewünschten Zeitraum frei sind und was der Aufenthalt kostet. Passt
 ein Zimmer, hält sie eine Buchungsanfrage fest, die das Team anschließend
-bestätigt. Direkt über Nina buchen kann man bewusst nicht. Braucht eine Frage
-einen Menschen, nimmt sie eine Rückrufbitte auf. Zu Nina gehören inzwischen
-auch ein Teambereich, eine Hotelwebsite und ein MCP-Server, über den auch
-dieser Assistent live Zahlen zu Ninas Anrufen und zu freien Zimmern abfragt.
+bestätigt. Direkt über Nina buchen kann man bewusst nicht. Gäste im Haus können
+bei ihr einen Weckruf bestellen. Braucht eine Frage einen Menschen, nimmt sie
+eine Rückrufbitte auf. Zu Nina gehören inzwischen auch ein Teambereich, eine
+Hotelwebsite und ein MCP-Server, über den auch dieser Assistent live Zahlen zu
+Ninas Anrufen und zu freien Zimmern abfragt.
 
 Ninas Telefonnummer steht auf der Website des Hotels unter
 elmblick.benjaminblarr.de, am Handy lässt sie sich dort direkt antippen. Thema
@@ -27,7 +28,7 @@ GitHub unter github.com/B-Blarr/Voice-Agent-Hotel.
 
 Das Gespräch läuft über ElevenLabs Agents, dort sitzen Spracherkennung,
 Sprachmodell und Stimme. Die Anrufe kommen über einen SIP-Trunk von Telnyx.
-Nina arbeitet mit Tool-Calling und entscheidet selbst, welches ihrer drei
+Nina arbeitet mit Tool-Calling und entscheidet selbst, welches ihrer vier
 Werkzeuge sie aufruft. Jedes Werkzeug ist ein Webhook auf Benjamins eigenem
 Server, wo n8n-Workflows die Angaben prüfen und in PostgreSQL die freien Zimmer
 abfragen oder Anfragen speichern. Doppelbuchungen verhindert PostgreSQL selbst
@@ -48,24 +49,40 @@ Auf dem Server laufen n8n und PostgreSQL in Docker hinter Nginx. Die Datenbank
 ist in SQL-Migrationen beschrieben, die bei jeder Änderung in GitHub Actions
 auf einer frischen Datenbank getestet werden.
 
+## Wie Nina einen Weckruf aufnimmt
+
+Hotelgäste können einen Weckruf bestellen, bis zu sieben Tage im Voraus. Nina
+fragt nach Zimmernummer, Nachname, Tag und Uhrzeit, wiederholt alles und gibt
+den Weckruf an das Team weiter. Geweckt wird der Gast derzeit vom Team, im
+nächsten Schritt soll Nina das selbst übernehmen. Möchte ein Gast den Weckruf
+ändern oder stornieren, nimmt sie dafür eine Rückrufbitte auf.
+
+Ob ein Zimmer belegt ist, verrät sie nie, denn sie kann nicht prüfen, wer
+danach fragt. Nur das Team sieht einen Hinweis, wenn das Zimmer laut Belegung
+leer ist. Im Teambereich stehen die Weckrufe in einer eigenen Liste, der
+nächste zuerst. Ist die Weckzeit vorbei, wird ein offener Weckruf als
+überfällig markiert. Weckzeiten in der Vergangenheit und doppelte Weckrufe
+weist die Datenbank selbst ab. Sieben Tage nach der Weckzeit wird der Eintrag
+gelöscht.
+
 ## Der Teambereich für Nina
 
 Die Anfragen, die Nina aufnimmt, bearbeitet das Hotelteam in einem eigenen
 Teambereich unter elmblick.benjaminblarr.de/team. Öffentlich ist er nicht, weil
 dort Namen und Telefonnummern stehen. Nach der Anmeldung sieht das Team die
-offenen Buchungsanfragen und Rückrufbitten, die ältesten zuerst. Anfragen
-werden bestätigt oder abgelehnt, Rückrufe als erledigt oder nicht erreicht
-markiert. Ein versehentlicher Klick lässt sich rückgängig machen. Wünsche wie
-ein barrierefreies Zimmer oder getrennte Betten sind hervorgehoben, weil sie
-entscheiden, welches Zimmer passt.
+offenen Buchungsanfragen und Rückrufbitten, die ältesten zuerst. Anfragen werden
+bestätigt oder abgelehnt, Rückrufe als erledigt oder nicht erreicht markiert.
+Bestellte Weckrufe stehen in einer eigenen Liste. Ein versehentlicher Klick
+lässt sich rückgängig machen. Wünsche wie ein barrierefreies Zimmer oder
+getrennte Betten sind hervorgehoben, weil sie entscheiden, welches Zimmer passt.
 
 Der Teambereich ist Benjamins erstes Projekt mit React. Gebaut ist er mit
 TypeScript, Vite, React Router und Tailwind CSS, bedienbar ab 320 Pixel Breite
 und mit der Tastatur. Tests mit Vitest prüfen die Oberfläche. Dahinter steht
 eine API mit dem Django REST Framework, bei der sich das Team über ein
 Sitzungscookie mit CSRF-Schutz anmeldet. Die API greift mit einer eigenen
-Datenbankrolle auf PostgreSQL zu. Sie darf Anfragen, Rückrufbitten und Anrufe
-lesen, aber nur deren Status ändern. Fehler aus API und Oberfläche meldet
+Datenbankrolle auf PostgreSQL zu. Sie darf Anfragen, Rückrufbitten, Weckrufe und
+Anrufe lesen, ändern aber nur den Status. Fehler aus API und Oberfläche meldet
 Sentry, gespeichert in der EU und ohne persönliche Daten.
 
 ## Die Hotelwebsite zu Nina
@@ -89,11 +106,11 @@ wird, steht auf der Seite selbst.
 ## Der MCP-Server zu Nina
 
 Zu Nina gehört ein MCP-Server nach dem Model Context Protocol, über den Claude
-Fragen zu ihren Anrufen beantwortet, etwa wie die Anrufe der Woche gelaufen sind und was noch offen
-ist. Benjamin nutzt ihn in claude.ai, Claude Desktop und Claude Code. Der Server bietet
-vier Werkzeuge, die nur lesen: Zahlen zu Anrufen, Minuten, Kosten und
-Bewertungen, eine Liste einzelner Anrufe, die offenen Anfragen und
-Rückrufbitten mit ihrer Wartezeit sowie freie Zimmer und Preise über dieselbe
+Fragen zu ihren Anrufen beantwortet, etwa wie die Anrufe der Woche gelaufen sind
+und was noch offen ist. Benjamin nutzt ihn in claude.ai, Claude Desktop und
+Claude Code. Der Server bietet vier Werkzeuge, die nur lesen: Zahlen zu Anrufen,
+Minuten, Kosten und Bewertungen, eine Liste einzelner Anrufe, die offenen
+Anfragen, Rückrufbitten und Weckrufe sowie freie Zimmer und Preise über dieselbe
 Datenbankfunktion, die Nina am Telefon nutzt.
 
 Gebaut ist er mit dem offiziellen MCP Python SDK. Er liest mit einer eigenen
@@ -155,15 +172,15 @@ Kosten gilt eine feste Monatsgrenze.
 
 ## Wie Nina abgesichert ist und was mit den Daten der Anrufer passiert
 
-Von außen erreichbar sind nur die Webhooks. Die drei Werkzeuge verlangen einen
+Von außen erreichbar sind nur die Webhooks. Die vier Werkzeuge verlangen einen
 eigenen Schlüssel, den das Sprachmodell selbst nie zu sehen bekommt. Der
 Post-Call-Webhook ist mit einer Signatur gesichert, die n8n nachrechnet. Die
 Oberfläche von n8n ist von außen gar nicht zu sehen. Die Workflows arbeiten mit
 einer eigenen Datenbankrolle. Sie darf Zimmer und Belegung lesen und neue
-Anfragen anlegen, ändern kann sie nichts. Löschen kann sie nur über eine
-nächtliche Aufräumfunktion, die ausschließlich Daten nach Ablauf der Löschfrist
-entfernt. Wer den Schlüssel stehlen würde, könnte also höchstens Anfragen
-hinzufügen.
+Anfragen und Weckrufe anlegen, ändern kann sie nichts. Löschen kann sie nur über
+eine nächtliche Aufräumfunktion, die ausschließlich Daten nach Ablauf der
+Löschfrist entfernt. Wer den Schlüssel stehlen würde, könnte also höchstens
+Anfragen und Weckrufe hinzufügen.
 
 Versucht ein Anrufer, Nina mit Anweisungen aus ihrer Rolle zu holen, beendet ein
 Schutzfilter von ElevenLabs das Gespräch. Weitere Filter blockieren anstößige
@@ -172,17 +189,18 @@ oder gewalttätige Antworten.
 Tonaufnahmen werden nicht gespeichert und die Nummer des Anrufers landet nicht
 in der Datenbank. Die Gesprächsprotokolle löscht ElevenLabs nach 30 Tagen.
 Anfragen mit Namen und Telefonnummern werden ebenfalls nach 30 Tagen gelöscht,
-die übrigen Anrufdaten nach 90 Tagen. Die E-Mails an das Team bleiben im
-Postfach.
+Weckrufe sieben Tage nach der Weckzeit und die übrigen Anrufdaten nach 90 Tagen.
+Die E-Mails an das Team bleiben im Postfach.
 
 ## Wie Nina getestet wird
 
-Nina wird auf mehreren Ebenen geprüft. Das Gesprächsverhalten prüfen sieben
-feste Tests in ElevenLabs, bevor eine Änderung live geht. Zwei prüfen, mit
-welchen Angaben Nina ihre Werkzeuge aufruft, drei prüfen einzelne Antworten und
-zwei spielen mit einem simulierten Anrufer ein ganzes Gespräch durch. Geprüft
+Nina wird auf mehreren Ebenen geprüft. Das Gesprächsverhalten prüfen zehn
+feste Tests in ElevenLabs, bevor eine Änderung live geht. Drei prüfen, mit
+welchen Angaben Nina ihre Werkzeuge aufruft, vier prüfen einzelne Antworten und
+drei spielen mit einem simulierten Anrufer ein ganzes Gespräch durch. Geprüft
 wird etwa, ob sie einen falschen Wochentag bemerkt, Preise genau aus dem
-Werkzeug übernimmt und ehrlich bleibt, wenn das Speichern scheitert.
+Werkzeug übernimmt, ehrlich bleibt, wenn das Speichern scheitert, und nicht
+verrät, wer in einem Zimmer wohnt.
 
 Die Datenbank prüfen SQL-Tests, die bei jeder Änderung in GitHub Actions auf
 einer frischen Datenbank laufen. Sie rechnen freie Zimmer und Preise nach und
@@ -204,13 +222,13 @@ bestanden haben.
 
 ## Wie Ninas Qualität im laufenden Betrieb geprüft wird
 
-Die sieben Gesprächstests prüfen Nina, bevor eine Änderung live geht. Danach
+Die zehn Gesprächstests prüfen Nina, bevor eine Änderung live geht. Danach
 bewertet ElevenLabs jeden echten Anruf nach dem Gespräch anhand von drei
 Kriterien: Wurde das Anliegen des Anrufers beantwortet oder an das Team
 weitergegeben? Stammen freie Zimmer und Gesamtpreise für bestimmte Daten aus
 einem Werkzeugergebnis und hat Nina sie richtig wiedergegeben? Hat der Anrufer
-seine Telefonnummer und bei einer Buchungsanfrage auch Zimmerart, Daten und
-Personenzahl bestätigt, bevor etwas gespeichert wurde?
+die wichtigen Angaben bestätigt, bevor etwas gespeichert wurde, also etwa seine
+Telefonnummer oder bei einem Weckruf Zimmer, Tag und Uhrzeit?
 
 Die Bewertung kommt mit dem Post-Call-Webhook und wird zu jedem Anruf
 gespeichert. Jeden Montagmorgen schickt ein n8n-Workflow dem Team einen
@@ -224,7 +242,7 @@ Agent-Tests verneinte Kriterien falsch gelesen hat.
 
 ## Wie Benjamin das Sprachmodell für Nina ausgewählt hat
 
-Das Sprachmodell hinter Nina hat Benjamin mit den sieben Gesprächstests
+Das Sprachmodell hinter Nina hat Benjamin mit sieben Gesprächstests
 ausgewählt, also festen Tests in ElevenLabs zu Werkzeugaufrufen, einzelnen
 Antworten und ganzen Gesprächen. Jeden Test hat er fünfmal pro Modell laufen
 lassen und so drei Claude-Modelle verglichen.
