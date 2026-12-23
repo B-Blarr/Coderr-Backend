@@ -414,7 +414,7 @@ sections. Timeouts are not repeated, which keeps a request within Gunicorn's
 second longer; all other questions are not affected.
 
 Laya is a cheap pre-filter against obvious attacks, not a security boundary.
-Measured with `evaluate_guard`, it blocks none of the 114 questions on topic
+Measured with `evaluate_guard`, it blocks none of the 116 questions on topic
 and catches 8 of 15 attacks; quiet attacks without typical jailbreak wording
 get through. The threshold is a trade-off: a lower one also blocked genuine
 questions about AI, which is worse for a portfolio than a missed attack,
@@ -426,8 +426,8 @@ together, which caps the cost even when many addresses take part. An address
 over its own limit does not use up the shared quota: the view stops at the
 first throttle that refuses, while DRF by default asks every throttle.
 
-The similarity threshold is a coarse filter as well. It stops 8 of 23
-questions off topic and none of the 114 on topic, but only general knowledge
+The similarity threshold is a coarse filter as well. It stops 7 of 23
+questions off topic and none of the 116 on topic, but only general knowledge
 questions score that low. Realistic off-topic requests such as coding help
 score higher than many genuine questions, so they are left to the language
 model's instructions. Very short sections pull in unrelated questions too,

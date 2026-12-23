@@ -14,7 +14,7 @@ Preisen, Frühstück, Anreise und Hausregeln. Außerdem prüft sie, welche Zimme
 für einen gewünschten Zeitraum frei sind und was der Aufenthalt kostet. Passt
 ein Zimmer, hält sie eine Buchungsanfrage fest, die das Team anschließend
 bestätigt. Direkt über Nina buchen kann man bewusst nicht. Gäste im Haus können
-bei ihr einen Weckruf bestellen. Braucht eine Frage einen Menschen, nimmt sie
+bei ihr einen Weckruf bestellen und sie ruft zur Weckzeit selbst an. Braucht eine Frage einen Menschen, nimmt sie
 eine Rückrufbitte auf. Zu Nina gehören inzwischen auch ein Teambereich, eine
 Hotelwebsite und ein MCP-Server, über den auch dieser Assistent live Zahlen zu
 Ninas Anrufen und zu freien Zimmern abfragt.
@@ -52,9 +52,9 @@ auf einer frischen Datenbank getestet werden.
 ## Wie Nina einen Weckruf aufnimmt
 
 Hotelgäste können einen Weckruf bestellen, bis zu sieben Tage im Voraus. Nina
-fragt nach Zimmernummer, Nachname, Tag und Uhrzeit, wiederholt alles und gibt
-den Weckruf an das Team weiter. Geweckt wird der Gast derzeit vom Team, im
-nächsten Schritt soll Nina das selbst übernehmen. Möchte ein Gast den Weckruf
+fragt nach Zimmernummer, Nachname, Tag und Uhrzeit, wiederholt alles und
+speichert den Weckruf. Zur Weckzeit ruft sie den Gast selbst an, nur bei
+ausländischen Nummern weckt das Team. Möchte ein Gast den Weckruf
 ändern oder stornieren, nimmt sie dafür eine Rückrufbitte auf.
 
 Ob ein Zimmer belegt ist, verrät sie nie, denn sie kann nicht prüfen, wer
@@ -64,6 +64,23 @@ nächste zuerst. Ist die Weckzeit vorbei, wird ein offener Weckruf als
 überfällig markiert. Weckzeiten in der Vergangenheit und doppelte Weckrufe
 weist die Datenbank selbst ab. Sieben Tage nach der Weckzeit wird der Eintrag
 gelöscht.
+
+## Wie Nina einen Gast zur Weckzeit selbst anruft
+
+Jede Minute fragt ein n8n-Workflow die Datenbank, welche Weckrufe fällig sind,
+und lässt Nina den Gast über ElevenLabs und Telnyx anrufen. Das übernimmt ein
+zweiter Agent mit einem eigenen kurzen Prompt und dem kleineren Modell Claude
+Haiku 5.5, denn ein verschlafener Gast braucht nur einen Satz. Reagiert der
+Gast, meldet Nina den Weckruf als erledigt. Hebt niemand ab, versucht sie es
+nach fünf Minuten noch einmal. Danach bekommt das Team eine E-Mail und weckt
+selbst.
+
+Angerufen wird die Nummer, von der der Weckruf bestellt wurde. In einem echten
+Hotel würde das Telefon im Zimmer klingeln, das fiktive Hotel hat keins. Gegen
+Missbrauch und Kosten gibt es Grenzen: nur deutsche Festnetz- und
+Mobilfunknummern, höchstens drei offene Weckrufe je Nummer und zehn Weckanrufe
+am Tag. Aus der Tabelle der Weckrufe verschwindet die Nummer, sobald der Gast
+wach ist oder das Team übernimmt.
 
 ## Der Teambereich für Nina
 
@@ -172,22 +189,24 @@ Kosten gilt eine feste Monatsgrenze.
 
 ## Wie Nina abgesichert ist und was mit den Daten der Anrufer passiert
 
-Von außen erreichbar sind nur die Webhooks. Die vier Werkzeuge verlangen einen
+Von außen erreichbar sind nur die Webhooks. Ninas Werkzeuge verlangen einen
 eigenen Schlüssel, den das Sprachmodell selbst nie zu sehen bekommt. Der
 Post-Call-Webhook ist mit einer Signatur gesichert, die n8n nachrechnet. Die
 Oberfläche von n8n ist von außen gar nicht zu sehen. Die Workflows arbeiten mit
 einer eigenen Datenbankrolle. Sie darf Zimmer und Belegung lesen und neue
-Anfragen und Weckrufe anlegen, ändern kann sie nichts. Löschen kann sie nur über
+Anfragen und Weckrufe anlegen. Ändern kann sie nur fällige Weckrufe und das
+nur über eigene Datenbankfunktionen. Löschen kann sie nur über
 eine nächtliche Aufräumfunktion, die ausschließlich Daten nach Ablauf der
 Löschfrist entfernt. Wer den Schlüssel stehlen würde, könnte also höchstens
-Anfragen und Weckrufe hinzufügen.
+Anfragen und Weckrufe hinzufügen oder einen gerade laufenden Weckruf beenden.
 
 Versucht ein Anrufer, Nina mit Anweisungen aus ihrer Rolle zu holen, beendet ein
 Schutzfilter von ElevenLabs das Gespräch. Weitere Filter blockieren anstößige
 oder gewalttätige Antworten.
 
-Tonaufnahmen werden nicht gespeichert und die Nummer des Anrufers landet nicht
-in der Datenbank. Die Gesprächsprotokolle löscht ElevenLabs nach 30 Tagen.
+Tonaufnahmen werden nicht gespeichert. Die Nummer des Anrufers landet nur dann
+in der Datenbank, wenn Nina ihn wecken oder das Team ihn zurückrufen soll. Die
+Gesprächsprotokolle samt Rufnummer löscht ElevenLabs nach 30 Tagen.
 Anfragen mit Namen und Telefonnummern werden ebenfalls nach 30 Tagen gelöscht,
 Weckrufe sieben Tage nach der Weckzeit und die übrigen Anrufdaten nach 90 Tagen.
 Die E-Mails an das Team bleiben im Postfach.
