@@ -9,8 +9,8 @@ Zurzeit arbeitet Benjamin weiter an seinen eigenen Projekten. Nina, sein
 Telefon-Sprachagent für ein fiktives Hotel, läuft inzwischen mit Teambereich,
 Hotelwebsite und MCP-Server. Der MCP-Server ist auf Benjamins eigenen Server
 umgezogen, und dieser Assistent beantwortet darüber live Fragen zu Ninas
-Anrufen. Zuletzt hat Nina gelernt, Weckrufe für Hotelgäste aufzunehmen. Als
-Nächstes soll sie die Gäste zur Weckzeit selbst anrufen. Daneben entwickelt
+Anrufen. Zuletzt hat Nina gelernt, Weckrufe für Hotelgäste aufzunehmen und die
+Gäste zur Weckzeit selbst anzurufen. Daneben entwickelt
 Benjamin Cardelia weiter, einen Kartenkatalog mit Sammlungsverwaltung. Cardelia
 läuft bereits und ist unter cardelia.de/demo als Demo ohne Konto zu sehen,
 fertig ist es aber noch nicht. Bei Videoflix, einer Videoplattform, steht das
